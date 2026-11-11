@@ -16,7 +16,7 @@ namespace DeptFlow.DL
             _configuration = configuration;
         }
 
-
+        
 
         public static async Task<int> AddPartyAsync(AddPartyDTO NewParty)
         {
@@ -117,6 +117,24 @@ namespace DeptFlow.DL
                     return PartiesList;
 
                 }
+            }
+        }
+
+
+
+        public static async Task<bool> DeletePartyAsync(int PartyID)
+        {
+            using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
+            using (var command = new SqlCommand("SP_DeleteParty", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@PartyID",PartyID);
+
+                await connection.OpenAsync();
+                int RowAffected = Convert.ToInt32(await command.ExecuteNonQueryAsync());
+
+                return (RowAffected == 1);
             }
         }
 

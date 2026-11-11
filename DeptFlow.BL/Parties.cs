@@ -39,5 +39,19 @@ namespace DeptFlow.BL
 
             return PertiesData.FindPartyByName(PartyName);
         }
+
+
+
+        public static async Task<bool> DeleteParty(int PartyID)
+        {
+
+             bool IsDeleted = await PertiesData.DeletePartyAsync(PartyID);
+
+            if(!IsDeleted)
+                throw new InvalidOperationException($"Failed to delete party with ID {PartyID}.");
+
+            return IsDeleted;
+        }
+
     }
 }

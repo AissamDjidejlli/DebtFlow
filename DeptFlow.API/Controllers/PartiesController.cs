@@ -10,6 +10,9 @@ namespace DeptFlow.API.Controllers
     [ApiController]
     public class PartiesController : ControllerBase
     {
+
+
+
         [HttpPost("AddParty")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -77,6 +80,27 @@ namespace DeptFlow.API.Controllers
 
             return Ok(PartiesList);
 
+        }
+
+
+        [HttpDelete("DeleteParty")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> DeleteParty(int PartyID)
+        {
+            if (PartyID < 1)
+            {
+                return BadRequest($"Not accepted ID {PartyID}");
+            }
+
+            bool IsDeleted = await Parties.DeleteParty(PartyID);
+            if (!IsDeleted)
+            {
+                return NotFound($"Party with ID {PartyID} not found!");
+            }
+
+             return Ok($"Party with ID {PartyID} has been deleted.");             
         }
     }
 }

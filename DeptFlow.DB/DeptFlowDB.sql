@@ -25,8 +25,10 @@ CREATE TABLE dbo.GeneralInfo
     Email NVARCHAR(254) NULL,
     Phone NVARCHAR(30) NULL,
     Notes NVARCHAR(1000) NULL,
+
     CreatedAt DATETIME2(0) NOT NULL
         CONSTRAINT DF_GeneralInfo_CreatedAt DEFAULT SYSUTCDATETIME(),
+
     UpdatedAt DATETIME2(0) NULL,
 
     CONSTRAINT PK_GeneralInfo
@@ -44,6 +46,9 @@ CREATE TABLE dbo.Users
     Name NVARCHAR(150) NOT NULL,
     UserType INT NOT NULL,
     GeneralInfoID INT NOT NULL,
+
+    IsActive BIT NOT NULL
+        CONSTRAINT DF_Users_IsActive DEFAULT 1,
 
     CONSTRAINT PK_Users
         PRIMARY KEY (UserID),
@@ -69,6 +74,9 @@ CREATE TABLE dbo.Parties
     PartyID INT IDENTITY(1,1) NOT NULL,
     PartyType INT NOT NULL,
     GeneralInfoID INT NOT NULL,
+
+    IsArchived BIT NOT NULL
+        CONSTRAINT DF_Parties_IsArchived DEFAULT 0,
 
     CONSTRAINT PK_Parties
         PRIMARY KEY (PartyID),
@@ -167,8 +175,13 @@ CREATE TABLE dbo.Debts
     Debtor INT NOT NULL,
     TotalAmount DECIMAL(19,4) NOT NULL,
     CurrencyCode CHAR(3) NOT NULL,
+
+    IsArchived BIT NOT NULL
+        CONSTRAINT DF_Debts_IsArchived DEFAULT 0,
+
     CreatedAt DATETIME2(0) NOT NULL
         CONSTRAINT DF_Debts_CreatedAt DEFAULT SYSUTCDATETIME(),
+
     DueDate DATE NULL,
     Notes NVARCHAR(1000) NULL,
     DebtStatusID INT NOT NULL,
@@ -213,8 +226,10 @@ CREATE TABLE dbo.DebtStatusHistories
     DebtStatusHistoryID INT IDENTITY(1,1) NOT NULL,
     DebtID INT NOT NULL,
     DebtStatusID INT NOT NULL,
+
     UpdatedAt DATETIME2(0) NOT NULL
         CONSTRAINT DF_DebtStatusHistories_UpdatedAt DEFAULT SYSUTCDATETIME(),
+
     Notes NVARCHAR(1000) NULL,
     CreatedByUserID INT NOT NULL,
 
@@ -247,8 +262,10 @@ CREATE TABLE dbo.Payments
     RemainderAmount DECIMAL(19,4) NOT NULL,
     PaymentType INT NOT NULL,
     CurrencyCode CHAR(3) NOT NULL,
+
     PaymentDate DATETIME2(0) NOT NULL
         CONSTRAINT DF_Payments_PaymentDate DEFAULT SYSUTCDATETIME(),
+
     PaymentMethod NVARCHAR(40) NULL,
     Notes NVARCHAR(1000) NULL,
 
