@@ -13,7 +13,7 @@ namespace DeptFlow.BL
 
         public static Task<int> AddParty(AddPartyDTO NewParty)
         {
-            if(NewParty == null)
+            if(NewParty is null)
                 throw new ArgumentNullException(nameof(NewParty), " NewParty cannot be null.");
 
             
@@ -23,7 +23,7 @@ namespace DeptFlow.BL
 
         public static Task<FindPartyByIDResponseDTO?> FindPartyByID(int? PartyID)
         {
-            if (PartyID == null)
+            if (PartyID is null)
                 throw new ArgumentNullException(nameof(PartyID));
 
             if (PartyID <= 0)
@@ -34,10 +34,28 @@ namespace DeptFlow.BL
 
         public static Task<List<FindPartyByNameResponseDTO>> FindPartyByName(string? PartyName)
         {
-            if (PartyName == null || string.IsNullOrWhiteSpace(PartyName))
+            if (PartyName is null  || string.IsNullOrWhiteSpace(PartyName))
                 throw new ArgumentNullException(nameof(PartyName));
 
             return PertiesData.FindPartyByName(PartyName);
+        }
+
+
+        public static Task<bool> UpdateParty(UpdatePartyDTOResponse PartyDTO)
+        {
+
+            if (PartyDTO.PartyID is null || PartyDTO.PartyID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(PartyDTO.PartyID), "Invalid ID Value.");
+
+            return PertiesData.UpdateParty(PartyDTO);
+        }
+
+
+
+
+        public static Task<List<GetAllPartiesDTO>> GetAllParties(int? PartyType = null)
+        {
+            return PertiesData.GetAllParties(PartyType);
         }
 
 

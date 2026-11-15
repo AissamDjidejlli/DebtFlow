@@ -88,11 +88,13 @@ namespace DeptFlow.DL
         {
             var PartiesList = new List<FindPartyByNameResponseDTO>();
 
+            using var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
 
-            using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
-            using (var command = new SqlCommand("SP_FindPartyByName", connection))
+            using var command = new SqlCommand("SP_FindPartyByName", connection)
             {
-                command.CommandType = CommandType.StoredProcedure;
+                CommandType = CommandType.StoredProcedure
+            };
+
                 command.Parameters.Add("@PartyName", SqlDbType.NVarChar, 200).Value = PartyName;
 
                 await connection.OpenAsync();
@@ -117,7 +119,72 @@ namespace DeptFlow.DL
                     return PartiesList;
 
                 }
-            }
+            
+        }
+
+
+        public static async Task<bool> UpdateParty(UpdatePartyDTOResponse PartyDTO)
+        {
+            using var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+
+            using var command = new SqlCommand("SP_UpdateParty", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add("@PartyID", SqlDbType.Int).Value = PartyDTO.PartyID;
+            command.Parameters.Add("@Name", SqlDbType.NVarChar, 200).Value = PartyDTO.Name ?? (object)DBNull.Value;
+            command.Parameters.Add("@Email", SqlDbType.NVarChar, 254).Value = PartyDTO.Email ?? (object)DBNull.Value;
+            command.Parameters.Add("@Phone", SqlDbType.NVarChar, 30).Value = PartyDTO.Phone ?? (object)DBNull.Value;
+            command.Parameters.Add("@Notes", SqlDbType.NVarChar, 1000).Value = PartyDTO.Notes ?? (object)DBNull.Value;
+            
+            await connection.OpenAsync();
+            int RowAffected = Convert.ToInt32(await command.ExecuteNonQueryAsync());
+
+            return (RowAffected >= 1);
+        }
+
+
+
+
+        public static async Task<List<GetAllPartiesDTO>> GetAllParties(int? PartyType = null)
+        {
+            var PartiesList = new List<GetAllPartiesDTO>();
+
+            using var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+
+            using var command = new SqlCommand("SP_GetAllParties", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add("@PartyType", SqlDbType.Int).Value = PartyType;
+
+            await connection.OpenAsync();
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        PartiesList.Add(new GetAllPartiesDTO
+                        (
+                            reader.GetInt32(reader.GetOrdinal("PartyID")),
+                            reader.GetString(reader.GetOrdinal("Name")),
+                            (enPartyTypeDTO.enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
+                            reader.IsDBNull(reader.GetOrdinal("Email")) ? null : reader.GetString(reader.GetOrdinal("Email")),
+                            reader.IsDBNull(reader.GetOrdinal("Phone")) ? null : reader.GetString(reader.GetOrdinal("Phone")),
+                            reader.IsDBNull(reader.GetOrdinal("Notes")) ? null : reader.GetString(reader.GetOrdinal("Notes")),
+                            reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
+                            reader.IsDBNull(reader.GetOrdinal("UpdatedAt")) ? null : reader.GetDateTime(reader.GetOrdinal("UpdatedAt")),
+                            reader.GetInt32(reader.GetOrdinal("CreatedByUserID")),
+                            reader.GetBoolean(reader.GetOrdinal("IsArchived"))
+
+                        ));
+                    }
+
+                    return PartiesList;
+
+                }
+            
         }
 
 
