@@ -1,20 +1,44 @@
-using DeptFlow.BL;
+using DeptFlow.BL;  
+using DeptFlow.DAL;
+using DeptFlow.DL.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddBusiness();
+builder.Services.AddDataAccess();
 
-Parties.Initialize(builder.Configuration);
+var assemblies = new[]
+{
+    typeof(PartyServices).Assembly,
+    typeof(PartyRepository).Assembly
+}.Distinct();
 
-// Add services to the container.
+foreach (var assembly in assemblies)
+{
+    foreach (var implementation in assembly.GetTypes().Where(type =>
+        type.IsClass && !type.IsAbstract && !type.IsGenericType))
+    {
+        foreach (var serviceInterface in implementation.GetInterfaces()
+            .Where(serviceInterface =>
+                serviceInterface.Name == $"I{implementation.Name}"))
+        {
+            builder.Services.AddScoped(
+                serviceInterface,
+                implementation);
+        }
+    }
+}
+
+
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

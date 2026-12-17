@@ -4,3 +4,40 @@ GET {{DeptFlow.API_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+# Controller: PartiesController.GetAllParties
+@PartyType = 1
+GET {{DeptFlow.API_HostAddress}}/api/Parties?PartyType={{PartyType}}
+Accept: application/json
+
+###
+# Controller: PartiesController.DeleteParty
+@PartyID = 1
+DELETE {{DeptFlow.API_HostAddress}}/api/Parties?PartyID={{PartyID}}
+Accept: application/json
+
+###
+# Controller: PartiesController.FindPartyByID
+@ID = ID
+GET {{DeptFlow.API_HostAddress}}/api/Parties/{{ID}}?PartyID={{PartyID}}
+Accept: application/json
+
+###
+# Controller: PartiesController.FindPartyByID
+GET {{DeptFlow.API_HostAddress}}/api/Parties/ID?PartyID={{PartyID}}
+Accept: application/json
+
+###
+# Controller: PartiesController.UpdateParty
+PUT {{DeptFlow.API_HostAddress}}/api/Parties
+Accept: application/json
+Content-Type: application/json
+
+{
+  "partyID": 0,
+  "name": "",
+  "email": "",
+  "phone": "",
+  "notes": ""
+}
+
+###

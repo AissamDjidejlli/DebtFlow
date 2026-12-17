@@ -1,83 +1,85 @@
-﻿using DeptFlow.BL;
+﻿using DeptFlow.BL.Interfaces.Services;
 using DeptFlow.DTOs.Common;
-using DeptFlow.DTOs.Parties.DTOs;
+using DeptFlow.DTOs.Parties.Requests;
+using DeptFlow.DTOs.Parties.Responses;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DeptFlow.API.Controllers
 {
 
-    [Route("api/Parties")]
     [ApiController]
+    [Route("api/Parties")]
     public class PartiesController : ControllerBase
     {
+        private readonly IPartyServices _PartyServices;
 
-
+        public PartiesController(IPartyServices PartyServices)
+        {
+            _PartyServices = PartyServices;
+        }
 
         [HttpPost()]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(FindPartyResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<FindPartyByIDResponseDTO>> AddParty(AddPartyDTO NewParty)
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<FindPartyResponseDTO>> AddPartyAsync([FromBody] AddPartyRequestDTO NewParty)
         {
-            if ( NewParty is null || string.IsNullOrWhiteSpace(NewParty.Name) || !Enum.IsDefined(typeof(enPartyTypeDTO.enPartyType), NewParty.PartyType))
+            if (NewParty is null || string.IsNullOrWhiteSpace(NewParty.Name) || !Enum.IsDefined(typeof(enPartyTypeDTO.enPartyType), NewParty.PartyType))
             {
                 return BadRequest("Invalid Party data.");
             }
 
-            int PartyID = await Parties.AddParty(NewParty);
+            FindPartyResponseDTO Response = await _PartyServices.AddPartyAsync(NewParty);
 
-            return CreatedAtRoute("FindPartyByID", new { PartyID = NewParty.PartyID }, NewParty);
+            return Ok(Response);
 
         }
 
 
 
         [HttpPut()]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(FindPartyResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<UpdatePartyDTOResponse>> UpdateParty(UpdatePartyDTOResponse PartyDTO)
+        public async Task<ActionResult<FindPartyResponseDTO>> UpdatePartyAsync([FromBody] UpdatePartyRequestDTO PartyDTO)
         {
-            if (PartyDTO.PartyID is null)
+            if (PartyDTO.PartyID <= 0)
             {
                 return BadRequest($"Not accepted ID {PartyDTO.PartyID}");
             }
 
-            bool IsUpdated = await Parties.UpdateParty(PartyDTO);
+            FindPartyResponseDTO Response = await _PartyServices.UpdatePartyAsync(PartyDTO);
 
-            if(!IsUpdated)
-            {
-                return NotFound($"Party with ID {PartyDTO.PartyID} not found!");
-            }
-
-
-            return Ok(PartyDTO);
+            return Ok(Response);
 
         }
 
 
 
 
-        [HttpGet("{ID}", Name = "FindPartyByID")]
+        [HttpGet("{ID:int}")]
 
-        [ProducesResponseType(typeof(FindPartyByIDResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(FindPartyResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<FindPartyByIDResponseDTO>> FindPartyByID(int? PartyID)
+        public async Task<ActionResult<FindPartyResponseDTO>> FindPartyByID([FromRoute(Name = "ID")] int PartyID)
         {
 
-            if (PartyID is null || PartyID < 1)
+            if (PartyID < 0)
             {
                 return BadRequest($"Not accepted ID {PartyID}");
             }
 
-            FindPartyByIDResponseDTO? Party = await Parties.FindPartyByID(PartyID);
+            FindPartyResponseDTO Response = await _PartyServices.FindPartyByIDAsync(PartyID);
 
-            if (Party is null)
+            if (Response is null)
             {
                 return NotFound($"Party with ID {PartyID} not found.");
             }
 
-            return Ok(Party);
+            return Ok(Response);
 
         }
 
@@ -85,20 +87,21 @@ namespace DeptFlow.API.Controllers
 
         [HttpGet("{Name}")]
 
-        [ProducesResponseType(typeof(FindPartyByNameResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(FindPartyResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<List<FindPartyByNameResponseDTO>>> FindPartyByName (string? PartyName)
+        public async Task<ActionResult<List<FindPartyResponseDTO>>> FindPartyByNameAsync([FromRoute(Name = "Name")] string PartyName)
         {
 
             if (PartyName is null || string.IsNullOrWhiteSpace(PartyName))
             {
                 return BadRequest($"Not accepted Name {PartyName}");
             }
-            
-            var PartiesList = new List<FindPartyByNameResponseDTO>();
 
-            PartiesList = await Parties.FindPartyByName(PartyName);
+            var PartiesList = new List<FindPartyResponseDTO>();
+
+            PartiesList = await _PartyServices.FindPartyByNameAsync(PartyName);
 
             if (PartiesList.Count == 0)
             {
@@ -111,15 +114,17 @@ namespace DeptFlow.API.Controllers
 
 
 
-        [HttpGet("")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [HttpGet]
+        [ProducesResponseType(typeof(GetAllPartiesResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<List<GetAllPartiesDTO>>> GetAllParties(int? PartyType = null)
+        public async Task<ActionResult<List<GetAllPartiesResponseDTO>>> GetAllPartiesAsync(int? PartyType = null)
         {
 
-            var PartiesList = new List<GetAllPartiesDTO>();
+            var PartiesList = new List<GetAllPartiesResponseDTO>();
 
-            PartiesList = await Parties.GetAllParties(PartyType);
+            PartiesList = await _PartyServices.GetAllPartiesAsync(PartyType);
 
             if (PartiesList.Count == 0)
             {
@@ -135,20 +140,20 @@ namespace DeptFlow.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult> DeleteParty(int PartyID)
+        public async Task<ActionResult> DeletePartyAsync(int PartyID)
         {
             if (PartyID < 1)
             {
                 return BadRequest($"Not accepted ID {PartyID}");
             }
 
-            bool IsDeleted = await Parties.DeleteParty(PartyID);
+            bool IsDeleted = await _PartyServices.DeletePartyAsync(PartyID);
             if (!IsDeleted)
             {
                 return NotFound($"Party with ID {PartyID} not found!");
             }
 
-             return Ok($"Party with ID {PartyID} has been deleted.");             
+            return Ok($"Party with ID {PartyID} has been deleted.");
         }
     }
 }
