@@ -10,7 +10,6 @@ namespace DeptFlow.DL.Repositories
 {
     public class PartyRepository : IPartyRepository
     {
-        private readonly string _connectionString;
 
         private readonly DBConnectionFactory _connectionFactory;
 
