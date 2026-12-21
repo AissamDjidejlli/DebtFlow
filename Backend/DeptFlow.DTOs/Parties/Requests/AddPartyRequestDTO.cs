@@ -1,6 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
-using DeptFlow.DTOs.Common;
+using DeptFlow.DTOs.Parties.Enums;
 
 namespace DeptFlow.DTOs.Parties.Requests;
 
@@ -15,9 +15,9 @@ public record AddPartyRequestDTO(
 
     string? Notes,
 
-    [property: EnumDataType(typeof(enPartyTypeDTO.enPartyType),
+    [property: EnumDataType(typeof(enPartyType),
         ErrorMessage = "Invalid party type.")]
-    enPartyTypeDTO.enPartyType PartyType,
+    enPartyType PartyType,
 
     [Required]
     [StringLength(200, MinimumLength = 3)]

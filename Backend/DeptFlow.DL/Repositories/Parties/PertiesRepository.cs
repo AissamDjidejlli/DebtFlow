@@ -1,7 +1,7 @@
 ﻿using System.Data;
 using DeptFlow.BL.Interfaces.Repositories;
 using DeptFlow.DAL.Database;
-using DeptFlow.DTOs.Common;
+using DeptFlow.DTOs.Parties.Enums;
 using DeptFlow.DTOs.Parties.Requests;
 using DeptFlow.DTOs.Parties.Responses;
 using Microsoft.Data.SqlClient;
@@ -39,13 +39,13 @@ namespace DeptFlow.DL.Repositories
             command.Parameters.Add("@PartyID", SqlDbType.Int).Direction = ParameterDirection.Output;
 
             await connection.OpenAsync();
-            var reader = await command.ExecuteReaderAsync();    
+            var reader = await command.ExecuteReaderAsync();
 
             return new FindPartyResponseDTO
             (
                 reader.GetInt32(reader.GetOrdinal("PartyID")),
                 reader.GetString(reader.GetOrdinal("Name")),
-                (enPartyTypeDTO.enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
+                (enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
                 reader.IsDBNull(reader.GetOrdinal("Email")) ? null : reader.GetString(reader.GetOrdinal("Email")),
                 reader.IsDBNull(reader.GetOrdinal("Phone")) ? null : reader.GetString(reader.GetOrdinal("Phone")),
                 reader.IsDBNull(reader.GetOrdinal("Notes")) ? null : reader.GetString(reader.GetOrdinal("Notes")),
@@ -76,7 +76,7 @@ namespace DeptFlow.DL.Repositories
             (
                 PartyID,
                 reader.GetString(reader.GetOrdinal("Name")),
-                (enPartyTypeDTO.enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
+                (enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
                 reader.IsDBNull(reader.GetOrdinal("Email")) ? null : reader.GetString(reader.GetOrdinal("Email")),
                 reader.IsDBNull(reader.GetOrdinal("Phone")) ? null : reader.GetString(reader.GetOrdinal("Phone")),
                 reader.IsDBNull(reader.GetOrdinal("Notes")) ? null : reader.GetString(reader.GetOrdinal("Notes")),
@@ -110,7 +110,7 @@ namespace DeptFlow.DL.Repositories
                 (
                     reader.GetInt32(reader.GetOrdinal("PartyID")),
                     reader.GetString(reader.GetOrdinal("Name")),
-                    (enPartyTypeDTO.enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
+                    (enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
                     reader.IsDBNull(reader.GetOrdinal("Email")) ? null : reader.GetString(reader.GetOrdinal("Email")),
                     reader.IsDBNull(reader.GetOrdinal("Phone")) ? null : reader.GetString(reader.GetOrdinal("Phone")),
                     reader.IsDBNull(reader.GetOrdinal("Notes")) ? null : reader.GetString(reader.GetOrdinal("Notes")),
@@ -132,11 +132,6 @@ namespace DeptFlow.DL.Repositories
                 CommandType = CommandType.StoredProcedure
             };
 
-            command.Parameters.Add("@PartyID", SqlDbType.Int).Value = PartyDTO.PartyID;
-            command.Parameters.Add("@Name", SqlDbType.NVarChar, 200).Value = PartyDTO.Name ?? (object)DBNull.Value;
-            command.Parameters.Add("@Email", SqlDbType.NVarChar, 254).Value = PartyDTO.Email ?? (object)DBNull.Value;
-            command.Parameters.Add("@Phone", SqlDbType.NVarChar, 30).Value = PartyDTO.Phone ?? (object)DBNull.Value;
-            command.Parameters.Add("@Notes", SqlDbType.NVarChar, 1000).Value = PartyDTO.Notes ?? (object)DBNull.Value;
 
             await connection.OpenAsync();
 
@@ -145,7 +140,7 @@ namespace DeptFlow.DL.Repositories
             return new FindPartyResponseDTO(
                 reader.GetInt32(reader.GetOrdinal("PartyID")),
                 reader.GetString(reader.GetOrdinal("Name")),
-                (enPartyTypeDTO.enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
+                (enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
                 reader.IsDBNull(reader.GetOrdinal("Email")) ? null : reader.GetString(reader.GetOrdinal("Email")),
                 reader.IsDBNull(reader.GetOrdinal("Phone")) ? null : reader.GetString(reader.GetOrdinal("Phone")),
                 reader.IsDBNull(reader.GetOrdinal("Notes")) ? null : reader.GetString(reader.GetOrdinal("Notes")),
@@ -181,7 +176,7 @@ namespace DeptFlow.DL.Repositories
                 (
                     reader.GetInt32(reader.GetOrdinal("PartyID")),
                     reader.GetString(reader.GetOrdinal("Name")),
-                    (enPartyTypeDTO.enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
+                    (enPartyType)reader.GetInt32(reader.GetOrdinal("PartyType")),
                     reader.IsDBNull(reader.GetOrdinal("Email")) ? null : reader.GetString(reader.GetOrdinal("Email")),
                     reader.IsDBNull(reader.GetOrdinal("Phone")) ? null : reader.GetString(reader.GetOrdinal("Phone")),
                     reader.IsDBNull(reader.GetOrdinal("Notes")) ? null : reader.GetString(reader.GetOrdinal("Notes")),

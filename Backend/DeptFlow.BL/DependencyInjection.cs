@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddScoped<IPartyServices, PartyServices>();
         services.AddScoped<ICurrencyServices, CurrencyServices>();
         services.AddScoped<IPaymentMethodsServices, PaymentMethodsServices>();
+        services.AddScoped<IDebtServices, DebtServices>();
         return services;
     }
 }

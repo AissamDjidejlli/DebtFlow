@@ -1,5 +1,5 @@
 ﻿using DeptFlow.BL.Interfaces.Services;
-using DeptFlow.DTOs.Common;
+using DeptFlow.DTOs.Parties.Enums;
 using DeptFlow.DTOs.Parties.Requests;
 using DeptFlow.DTOs.Parties.Responses;
 using Microsoft.AspNetCore.Mvc;
@@ -24,7 +24,7 @@ namespace DeptFlow.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<FindPartyResponseDTO>> AddPartyAsync([FromBody] AddPartyRequestDTO NewParty)
         {
-            if (NewParty is null || string.IsNullOrWhiteSpace(NewParty.Name) || !Enum.IsDefined(typeof(enPartyTypeDTO.enPartyType), NewParty.PartyType))
+            if (NewParty is null || string.IsNullOrWhiteSpace(NewParty.Name) || !Enum.IsDefined(typeof(enPartyType), NewParty.PartyType))
             {
                 return BadRequest("Invalid Party data.");
             }

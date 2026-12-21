@@ -19,6 +19,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeptFlow.DL", "Backend\Dept
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeptFlow.DTOs", "Backend\DeptFlow.DTOs\DeptFlow.DTOs.csproj", "{F83503DF-0AF1-F60D-DEEF-33CC2925C01F}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DebtFlow.Shared", "DebtFlow.Shared", "{B07FCBA1-7F07-41B3-813B-1AB856BE26B1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DebtFlow.Shared", "DebtFlow.Shared\DebtFlow.Shared.csproj", "{6EFAAAE6-C9E9-4496-88E2-3A38E2EB5EAA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +45,10 @@ Global
 		{F83503DF-0AF1-F60D-DEEF-33CC2925C01F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F83503DF-0AF1-F60D-DEEF-33CC2925C01F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F83503DF-0AF1-F60D-DEEF-33CC2925C01F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6EFAAAE6-C9E9-4496-88E2-3A38E2EB5EAA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6EFAAAE6-C9E9-4496-88E2-3A38E2EB5EAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6EFAAAE6-C9E9-4496-88E2-3A38E2EB5EAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6EFAAAE6-C9E9-4496-88E2-3A38E2EB5EAA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -50,6 +58,7 @@ Global
 		{07812617-5159-8CCE-5622-8B69D2B44619} = {4CEDF5CB-26DD-499B-9594-E10FA5823E5C}
 		{0B52BA4B-C6A5-3359-E6A3-4C351DA4B210} = {C1BA2DA1-6897-4FCD-BC3D-A1F79B13AE91}
 		{F83503DF-0AF1-F60D-DEEF-33CC2925C01F} = {9E5D2607-F8AB-4F7B-AC8C-D3E9B0A6634D}
+		{6EFAAAE6-C9E9-4496-88E2-3A38E2EB5EAA} = {B07FCBA1-7F07-41B3-813B-1AB856BE26B1}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {70781D2F-D4FC-45F8-AC45-04867DF3E2C6}
