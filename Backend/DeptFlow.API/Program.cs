@@ -1,8 +1,15 @@
-using DeptFlow.BL;  
+using DeptFlow.API._ُExceptions;
+using DeptFlow.BL;
 using DeptFlow.DAL;
 using DeptFlow.DL.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+
 
 builder.Services.AddBusiness();
 builder.Services.AddDataAccess();
@@ -44,6 +51,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 

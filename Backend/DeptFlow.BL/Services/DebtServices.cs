@@ -1,3 +1,4 @@
+using DebtFlow.Shared.Results;
 using DeptFlow.BL.Interfaces.Repositories;
 using DeptFlow.BL.Interfaces.Services;
 using DeptFlow.DTOs.Debts.Requests;
@@ -15,8 +16,21 @@ public class DebtServices : IDebtServices
     }
 
 
-    public Task<CreateNewDebtResponseDTO> CreateNewDebtAsync(CreateNewDebtRequestDTO NewDebt, int UserID)
+    public Task<Result<CreateNewDebtResponseDTO>> CreateNewDebtAsync(CreateNewDebtRequestDTO NewDebt, int UserID)
     {
+
+        if (NewDebt is null || NewDebt.CreditorID <= 0 || NewDebt.DebtorID <= 0 || NewDebt.TotalAmount < 0)
+        {
+            return Task.FromResult(
+                Result<CreateNewDebtResponseDTO>.Failure(
+                    new Error(
+                        "INVALID_DEBT_DATA",
+                        "The provided debt data is invalid."
+                    )
+                )
+            );
+        }
+
         return _debtsRespository.CreateNewDebtAsync(NewDebt, UserID);
     }
 

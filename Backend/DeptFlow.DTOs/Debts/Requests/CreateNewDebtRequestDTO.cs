@@ -4,8 +4,9 @@ namespace DeptFlow.DTOs.Debts.Requests;
 
 public record CreateNewDebtRequestDTO(
 
+
     [Range(1, int.MaxValue,
-        ErrorMessage = "CreditorID must be greater than 0.")]
+     ErrorMessage = "CreditorID must be greater than 0.")]
     int CreditorID,
 
     [Range(1, int.MaxValue,

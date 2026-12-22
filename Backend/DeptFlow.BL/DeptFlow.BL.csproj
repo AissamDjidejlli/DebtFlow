@@ -14,5 +14,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DeptFlow.DTOs\DeptFlow.DTOs.csproj" />
+    <ProjectReference Include="..\..\DebtFlow.Shared\DebtFlow.Shared.csproj" />
   </ItemGroup>
 </Project>

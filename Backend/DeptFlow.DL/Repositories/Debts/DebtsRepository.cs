@@ -1,4 +1,5 @@
 using System.Data;
+using DebtFlow.Shared.Results;
 using DeptFlow.BL.Interfaces.Repositories;
 using DeptFlow.DAL.Database;
 using DeptFlow.DTOs.Debts.Requests;
@@ -15,7 +16,7 @@ public class DebtsRepository : IDebtsRespository
     {
         _connectionFactory = connectionFactory;
     }
-    public async Task<CreateNewDebtResponseDTO> CreateNewDebtAsync(CreateNewDebtRequestDTO NewDebtDTO, int UserID)
+    public async Task<Result<CreateNewDebtResponseDTO>> CreateNewDebtAsync(CreateNewDebtRequestDTO NewDebtDTO, int UserID)
     {
         using var connection = _connectionFactory.CreateConnection();
         using var command = new SqlCommand("[dbo].[usp_CreateNewDebt]", connection)
@@ -36,15 +37,10 @@ public class DebtsRepository : IDebtsRespository
 
         await using var reader = await command.ExecuteReaderAsync();
 
+        await reader.ReadAsync();
 
-        if (!await reader.ReadAsync())
-        {
-            throw new InvalidOperationException(
-                "CreateNewDebt stored procedure did not return a result."
-            );
-        }
-
-        return new CreateNewDebtResponseDTO(
+        return Result<CreateNewDebtResponseDTO>.Success(
+             new CreateNewDebtResponseDTO(
              reader.GetInt32(reader.GetOrdinal("DebtID")),
              reader.GetString(reader.GetOrdinal("Creditor")),
              reader.GetString(reader.GetOrdinal("Debtor")),
@@ -55,6 +51,6 @@ public class DebtsRepository : IDebtsRespository
              reader.GetString(reader.GetOrdinal("DebtStatus")),
              reader.GetString(reader.GetOrdinal("CreatedByUser")),
              reader.GetString(reader.GetOrdinal("CurrencyCode"))
-        );
+        ));
     }
 }

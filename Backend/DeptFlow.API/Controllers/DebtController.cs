@@ -1,3 +1,4 @@
+using DebtFlow.Shared.Results;
 using DeptFlow.BL.Interfaces.Services;
 using DeptFlow.DTOs.Debts.Requests;
 using DeptFlow.DTOs.Debts.Responses;
@@ -17,22 +18,29 @@ namespace DeptFlow.API.Controllers
         }
 
         [HttpPost]
-        [ProducesResponseType(typeof(List<CreateNewDebtResponseDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(CreateNewDebtResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<CreateNewDebtResponseDTO>> CreateNewDebtAsync([FromBody] CreateNewDebtRequestDTO NewDebtDTO, [FromQuery] int UserID = 1)
+        public async Task<ActionResult<CreateNewDebtResponseDTO>> CreateNewDebtAsync(
+        [FromBody] CreateNewDebtRequestDTO NewDebtDTO,
+        [FromQuery] int UserID = 1)
         {
-
-            if (NewDebtDTO is null || NewDebtDTO.CreditorID <= 0 || NewDebtDTO.DebtorID <= 0)
-                return BadRequest("Invalid Data");
-
 
             var response = await _debtServices.CreateNewDebtAsync(NewDebtDTO, UserID);
 
-            if (response is null)
-                return BadRequest("Operation feild");
 
-            return Ok(response);
+            if (!response.IsSuccess)
+            {
+                return response.Error.Code switch
+                {
+                    "INVALID_DEBT_DATA" => BadRequest(response.Error),
+                    "DUPLICATE_DEBT" => Conflict(response.Error),
+                    _ => StatusCode(500, new Error(
+                   "INTERNAL_ERROR",
+                "An unexpected error occurred."))       
+                };
+            }
+            return Ok(response.Value);
         }
     }
 }
