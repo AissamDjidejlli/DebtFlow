@@ -1,6 +1,6 @@
 namespace DeptFlow.DTOs.Debts.Requests;
 
-public record AllDebtsResponseDTO(
+public record DebtsResponseDTO(
    int DebtID,
    string CreditorName,
    string DebtorName,

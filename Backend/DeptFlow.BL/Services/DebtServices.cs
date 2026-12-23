@@ -35,9 +35,28 @@ public class DebtServices : IDebtServices
     }
 
 
-    public Task<Result<List<AllDebtsResponseDTO>>> GetAllDebtAsync()
+    public Task<Result<List<DebtsResponseDTO>>> GetAllDebtAsync()
     {
         return _debtsRespository.GetAllDebtAsync();
+    }
+
+
+    public Task<Result<DebtsResponseDTO>> GetDebtByIDAsync(int DebtID)
+    {
+        if (DebtID <= 0)
+        {
+            return Task.FromResult(
+                Result<DebtsResponseDTO>.Failure(
+                    new Error(
+                        "INVALID_DEBT_DATA",
+                        "The provided debt data is invalid."
+                    )
+                )
+            );
+        }
+
+
+        return _debtsRespository.GetDebtByIDAsync(DebtID);
     }
 
 }

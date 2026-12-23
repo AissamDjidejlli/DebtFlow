@@ -8,5 +8,7 @@ public interface IDebtServices
 {
     Task<Result<CreateNewDebtResponseDTO>> CreateNewDebtAsync(CreateNewDebtRequestDTO NewDebt, int UserID);
 
-    Task<Result<List<AllDebtsResponseDTO>>> GetAllDebtAsync();
+    Task<Result<List<DebtsResponseDTO>>> GetAllDebtAsync();
+
+    Task<Result<DebtsResponseDTO>> GetDebtByIDAsync(int DebtID);
 }

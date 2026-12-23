@@ -32,7 +32,7 @@ public class DebtsRepository : IDebtsRespository
         command.Parameters.Add("@CreatedByUserID", SqlDbType.Int).Value = UserID;
         command.Parameters.Add("@CurrencyID", SqlDbType.Int).Value = NewDebtDTO.CurrencyID;
 
-        
+
         await connection.OpenAsync();
 
         await using var reader = await command.ExecuteReaderAsync();
@@ -54,7 +54,7 @@ public class DebtsRepository : IDebtsRespository
         ));
     }
 
-    public async Task<Result<List<AllDebtsResponseDTO>>> GetAllDebtAsync()
+    public async Task<Result<List<DebtsResponseDTO>>> GetAllDebtAsync()
     {
         using var connection = _connectionFactory.CreateConnection();
 
@@ -78,11 +78,11 @@ public class DebtsRepository : IDebtsRespository
         int createdByUserOrdinal = reader.GetOrdinal("CreatedByUser");
         int currencyCodeOrdinal = reader.GetOrdinal("CurrencyCode");
 
-        List<AllDebtsResponseDTO> DebtsList = new();
+        List<DebtsResponseDTO> DebtsList = new();
 
         while (await reader.ReadAsync())
         {
-            DebtsList.Add(new AllDebtsResponseDTO(
+            DebtsList.Add(new DebtsResponseDTO(
                 reader.GetInt32(debtIdOrdinal),
                 reader.GetString(creditorOrdinal),
                 reader.GetString(debtorOrdinal),
@@ -100,6 +100,54 @@ public class DebtsRepository : IDebtsRespository
             ));
         }
 
-        return Result<List<AllDebtsResponseDTO>>.Success(DebtsList);
+        return Result<List<DebtsResponseDTO>>.Success(DebtsList);
+    }
+
+
+    public async Task<Result<DebtsResponseDTO>> GetDebtByIDAsync(int DebtID)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+
+        using var command = new SqlCommand("[dbo].[usp_GetDebtByID]", connection)
+        {
+            CommandType = CommandType.StoredProcedure
+        };
+
+        command.Parameters.Add("@DebtID", SqlDbType.Int).Value = DebtID;
+
+        await connection.OpenAsync();
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        await reader.ReadAsync();
+
+        int debtIdOrdinal = reader.GetOrdinal("DebtID");
+        int creditorOrdinal = reader.GetOrdinal("Creditor");
+        int debtorOrdinal = reader.GetOrdinal("Debtor");
+        int totalAmountOrdinal = reader.GetOrdinal("TotalAmount");
+        int createdAtOrdinal = reader.GetOrdinal("CreatedAt");
+        int dueDateOrdinal = reader.GetOrdinal("DueDate");
+        int notesOrdinal = reader.GetOrdinal("Notes");
+        int debtStatusOrdinal = reader.GetOrdinal("DebtStatus");
+        int createdByUserOrdinal = reader.GetOrdinal("CreatedByUser");
+        int currencyCodeOrdinal = reader.GetOrdinal("CurrencyCode");
+
+        return Result<DebtsResponseDTO>.Success(new DebtsResponseDTO(
+                reader.GetInt32(debtIdOrdinal),
+                reader.GetString(creditorOrdinal),
+                reader.GetString(debtorOrdinal),
+                reader.GetDecimal(totalAmountOrdinal),
+                reader.GetDateTime(createdAtOrdinal),
+                reader.IsDBNull(dueDateOrdinal)
+                    ? null
+                    : DateOnly.FromDateTime(reader.GetDateTime(dueDateOrdinal)),
+                reader.IsDBNull(notesOrdinal)
+                    ? null
+                    : reader.GetString(notesOrdinal),
+                reader.GetString(debtStatusOrdinal),
+                reader.GetString(createdByUserOrdinal),
+                reader.GetString(currencyCodeOrdinal)));
     }
 }
+
+

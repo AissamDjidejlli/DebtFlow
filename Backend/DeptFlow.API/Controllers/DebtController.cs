@@ -45,12 +45,39 @@ namespace DeptFlow.API.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(List<AllDebtsResponseDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(List<DebtsResponseDTO>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<List<AllDebtsResponseDTO>>> GetAllDebtAsync()
+        public async Task<ActionResult<List<DebtsResponseDTO>>> GetAllDebtAsync()
         {
 
             var response = await _debtServices.GetAllDebtAsync();
+
+            return Ok(response.Value);
+        }
+
+
+        [HttpGet("{ID:int}")]
+        [ProducesResponseType(typeof(DebtsResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<DebtsResponseDTO>> GetDebtByIDAsync(
+        [FromRoute] int ID)
+        {
+            var response = await _debtServices.GetDebtByIDAsync(ID);
+
+            if (!response.IsSuccess)
+            {
+                return response.Error.Code switch
+                {
+                    "INVALID_DEBT_ID" => BadRequest(response.Error),
+                    "DEBT_NOT_FOUND" => NotFound(response.Error),
+
+                    _ => StatusCode(500, new Error(
+                        "INTERNAL_ERROR",
+                        "An unexpected error occurred."))
+                };
+            }
 
             return Ok(response.Value);
         }
