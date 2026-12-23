@@ -34,4 +34,10 @@ public class DebtServices : IDebtServices
         return _debtsRespository.CreateNewDebtAsync(NewDebt, UserID);
     }
 
+
+    public Task<Result<List<AllDebtsResponseDTO>>> GetAllDebtAsync()
+    {
+        return _debtsRespository.GetAllDebtAsync();
+    }
+
 }

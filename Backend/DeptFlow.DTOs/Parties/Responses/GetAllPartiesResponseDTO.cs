@@ -1,4 +1,4 @@
-﻿    using DeptFlow.DTOs.Parties.Enums;
+﻿using DeptFlow.DTOs.Parties.Enums;
 
 namespace DeptFlow.DTOs.Parties.Responses;
 
@@ -11,6 +11,5 @@ public record GetAllPartiesResponseDTO(
     string? Notes,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    int CreatedByUserID,
-    bool IsArchived
+    int CreatedByUserID
 );

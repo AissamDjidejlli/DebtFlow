@@ -182,8 +182,7 @@ namespace DeptFlow.DL.Repositories
                     reader.IsDBNull(reader.GetOrdinal("Notes")) ? null : reader.GetString(reader.GetOrdinal("Notes")),
                     reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
                     reader.IsDBNull(reader.GetOrdinal("UpdatedAt")) ? null : reader.GetDateTime(reader.GetOrdinal("UpdatedAt")),
-                    reader.GetInt32(reader.GetOrdinal("CreatedByUserID")),
-                    reader.GetBoolean(reader.GetOrdinal("IsArchived"))
+                    reader.GetInt32(reader.GetOrdinal("CreatedByUserID"))
                 ));
             }
 

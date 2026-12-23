@@ -6,7 +6,7 @@ public class Result<T>
     public bool IsSuccess { get; }
 
     public T? Value { get; }
-        
+
     public Error? Error { get; }
 
 
@@ -16,6 +16,8 @@ public class Result<T>
         Value = value;
         Error = error;
     }
+
+
 
 
     public static Result<T> Success(T value)

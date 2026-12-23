@@ -37,9 +37,21 @@ namespace DeptFlow.API.Controllers
                     "DUPLICATE_DEBT" => Conflict(response.Error),
                     _ => StatusCode(500, new Error(
                    "INTERNAL_ERROR",
-                "An unexpected error occurred."))       
+                "An unexpected error occurred."))
                 };
             }
+            return Ok(response.Value);
+        }
+
+
+        [HttpGet]
+        [ProducesResponseType(typeof(List<AllDebtsResponseDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<List<AllDebtsResponseDTO>>> GetAllDebtAsync()
+        {
+
+            var response = await _debtServices.GetAllDebtAsync();
+
             return Ok(response.Value);
         }
     }

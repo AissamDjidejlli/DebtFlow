@@ -17,7 +17,6 @@
     <ProjectReference Include="..\DeptFlow.BL\DeptFlow.BL.csproj" />
     <ProjectReference Include="..\DeptFlow.DTOs\DeptFlow.DTOs.csproj" />
     <ProjectReference Include="..\DeptFlow.DL\DeptFlow.DL.csproj" />
-    <ProjectReference Include="..\..\DebtFlow.Shared\DebtFlow.Shared.csproj" />
+    <ProjectReference Include="..\DebtFlow.Shared\DebtFlow.Shared.csproj" />
   </ItemGroup>
-
 </Project>

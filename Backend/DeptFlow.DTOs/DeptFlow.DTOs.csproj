@@ -12,6 +12,6 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\DebtFlow.Shared\DebtFlow.Shared.csproj" />
+    <ProjectReference Include="..\DebtFlow.Shared\DebtFlow.Shared.csproj" />
   </ItemGroup>
 </Project>
