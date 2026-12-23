@@ -148,6 +148,64 @@ public class DebtsRepository : IDebtsRespository
                 reader.GetString(createdByUserOrdinal),
                 reader.GetString(currencyCodeOrdinal)));
     }
+
+
+
+    public async Task<Result<DebtsResponseDTO>> UpdateDebtAsync(UpdateDebtRequestDTO request)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+
+        using var command = new SqlCommand("[dbo].[usp_UpdateDebt]", connection)
+        {
+            CommandType = CommandType.StoredProcedure
+        };
+
+        command.Parameters.Add("@DebtID", SqlDbType.Int).Value = request.DebtID;
+        command.Parameters.Add("@DueDate", SqlDbType.Date).Value = (object?)request.DueDate ?? DBNull.Value;
+        command.Parameters.Add("@Notes", SqlDbType.NVarChar, 1000).Value = (object?)request.Notes ?? DBNull.Value;
+
+        await connection.OpenAsync();
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        int debtIdOrdinal = reader.GetOrdinal("DebtID");
+        int creditorOrdinal = reader.GetOrdinal("Creditor");
+        int debtorOrdinal = reader.GetOrdinal("Debtor");
+        int totalAmountOrdinal = reader.GetOrdinal("TotalAmount");
+        int createdAtOrdinal = reader.GetOrdinal("CreatedAt");
+        int dueDateOrdinal = reader.GetOrdinal("DueDate");
+        int notesOrdinal = reader.GetOrdinal("Notes");
+        int debtStatusOrdinal = reader.GetOrdinal("DebtStatus");
+        int createdByUserOrdinal = reader.GetOrdinal("CreatedByUser");
+        int currencyCodeOrdinal = reader.GetOrdinal("CurrencyCode");
+
+        if (!await reader.ReadAsync())
+        {
+            return Result<DebtsResponseDTO>.Failure(
+                new Error(
+                    "UPDATE_FAILED",
+                    "The debt update operation failed."
+                )
+            );
+        }
+
+        var debt = new DebtsResponseDTO(
+            reader.GetInt32(debtIdOrdinal),
+            reader.GetString(creditorOrdinal),
+            reader.GetString(debtorOrdinal),
+            reader.GetDecimal(totalAmountOrdinal),
+            reader.GetDateTime(createdAtOrdinal),
+            reader.IsDBNull(dueDateOrdinal) ? null : DateOnly.FromDateTime(reader.GetDateTime(dueDateOrdinal)),
+            reader.IsDBNull(notesOrdinal) ? null : reader.GetString(notesOrdinal),
+            reader.GetString(debtStatusOrdinal),
+            reader.GetString(createdByUserOrdinal),
+            reader.GetString(currencyCodeOrdinal)
+        );
+
+        return Result<DebtsResponseDTO>.Success(debt);
+    }
+
+
 }
 
 

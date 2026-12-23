@@ -49,7 +49,7 @@ public class DebtServices : IDebtServices
                 Result<DebtsResponseDTO>.Failure(
                     new Error(
                         "INVALID_DEBT_DATA",
-                        "The provided debt data is invalid."
+                        "DebtID must be greater than 0."
                     )
                 )
             );
@@ -59,4 +59,22 @@ public class DebtServices : IDebtServices
         return _debtsRespository.GetDebtByIDAsync(DebtID);
     }
 
+
+    public async Task<Result<DebtsResponseDTO>> UpdateDebtAsync(
+    UpdateDebtRequestDTO request)
+    {
+
+        if (request.DebtID <= 0)
+        {
+            return Result<DebtsResponseDTO>.Failure(
+                new Error(
+                    "INVALID_DEBT_ID",
+                    "DebtID must be greater than 0."
+                )
+            );
+        }
+
+
+        return await _debtsRespository.UpdateDebtAsync(request);
+    }
 }

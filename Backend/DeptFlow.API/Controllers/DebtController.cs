@@ -81,5 +81,30 @@ namespace DeptFlow.API.Controllers
 
             return Ok(response.Value);
         }
+
+
+        [HttpPut]
+        [ProducesResponseType(typeof(DebtsResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Error), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Error), StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> UpdateDebtAsync(UpdateDebtRequestDTO request)
+        {
+            var response = await _debtServices.UpdateDebtAsync(request);
+
+            if (!response.IsSuccess)
+            {
+                return response.Error!.Code switch
+                {
+                    "INVALID_DEBT_ID" => BadRequest(response.Error),
+
+                    _ => StatusCode(
+                        StatusCodes.Status500InternalServerError,
+                        response.Error
+                    )
+                };
+            }
+
+            return Ok(response.Value);
+        }
     }
 }

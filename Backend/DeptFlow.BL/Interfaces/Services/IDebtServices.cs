@@ -11,4 +11,6 @@ public interface IDebtServices
     Task<Result<List<DebtsResponseDTO>>> GetAllDebtAsync();
 
     Task<Result<DebtsResponseDTO>> GetDebtByIDAsync(int DebtID);
+
+    Task<Result<DebtsResponseDTO>> UpdateDebtAsync(UpdateDebtRequestDTO request);
 }
